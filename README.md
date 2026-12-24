@@ -1,6 +1,6 @@
 # SauceDemo — автоматизация тестирования
 
-> **Домашнее задание 13.** Данный README относится к домашнему заданию №13.
+> **Домашнее задание 14 (hw14_2).** Данный README относится к пакету `homework14.hw14_2` — расширенной версии проекта SauceDemo (ДЗ 13).
 
 ## Описание проекта
 
@@ -10,15 +10,19 @@
 
 ## Текущий статус реализации
 
-В рамках `homework13` уже реализовано:
+В рамках `homework14.hw14_2` уже реализовано:
 
 - **Page Object слой:** `BasePage`, `LoginPage`, `ProductsPage`, `CartPage`, `CheckoutInfoPage`,
   `CheckoutOverviewPage`, `CheckoutCompletePage`.
-- **Тестовый слой:** `BaseTest`, `LoginTest` (4 теста), `ProductsTest` (4 теста), `CartTest` (5 тестов),
+- **Тестовый слой:** `BaseTest`, `LoginTest` (4 теста), `ProductsTest` (8 тестов), `CartTest` (5 тестов),
   `CheckoutInfoTest` (4 теста), `CheckoutOverviewTest` (1 тест), `CheckoutCompleteTest` (2 теста).
-- **Итого:** 20 автоматизированных тестов, покрывающих авторизацию, каталог товаров, корзину и оформление заказа.
-- **Проверка:** `mvn test` — 20/20 тестов проходят.
-- **Запланировано:** дополнительные проверки итогов заказа (`Tax`, `Total`).
+- **Итого:** 24 автоматизированных теста, покрывающих авторизацию, каталог товаров, корзину и оформление заказа.
+- **Новые методы `ProductsPage`:** `getProductNames()` — получение коллекции названий всех товаров,
+  `clickProductByName(String text)` — клик по карточке товара по части названия,
+  `addProductToCartByName(String text)` — добавление в корзину товара по части названия.
+- **Ожидания:** явные (`wait.until(ExpectedConditions...)`, 10 секунд) встроены в методы Page Object'ов; неявные ожидания не используются.
+- **Проверка:** `mvn test -Dtest="homework14.hw14_2.tests.*Test"` — 24/24 тестов проходят.
+- **Запланировано:** дополнительные проверки итогов заказа (`Tax`, `Total`) и тест для `addProductToCartByName()`.
 
 ## Основные страницы приложения
 
@@ -53,8 +57,8 @@
 ### 2. ProductsTest — страница товаров ✅
 
 Главная страница после авторизации. Отображает список доступных товаров с названием, ценой, изображением и кнопкой
-добавления в корзину. Перед каждым тестом выполняется предусловие `transitionToProductPage()` (открытие сайта и вход
-под `standard_user`).
+добавления в корзину. Часть тестов использует предусловие `transitionToProductPage()` (открытие сайта и вход под
+`standard_user`), новые тесты выполняют авторизацию явно.
 
 **Чек-лист:**
 
@@ -62,6 +66,12 @@
 - `productsListDisplayedSize()` — В списке отображается 6 товаров.
 - `addToCartButtonAddsProduct()` — После добавления товара по индексу счётчик корзины увеличивается до 1.
 - `productSortingWorks()` — Переключение сортировки A → Z на Z → A меняет первый товар в списке.
+- `productsCollectionNotEmptyAndContainsExpectedNames()` — Коллекция названий товаров (`getProductNames()`) содержит
+  6 элементов, среди них есть `Sauce Labs Backpack`.
+- `clickProductByNameOpensProductDetails()` — Клик по товару по частичному имени (`Backpack`) открывает карточку
+  товара (`inventory-item.html`).
+- `firstProductByIndexIsCorrect()` — Название товара по индексу 0 равно `Sauce Labs Backpack`.
+- `cartIsEmptyBeforeAddingProducts()` — Сразу после входа корзина пуста (0 товаров).
 
 ---
 
@@ -128,6 +138,9 @@
 
 - Успешная и неуспешная авторизация (`LoginTest`).
 - Отображение каталога, добавление товара в корзину, переключение сортировки (`ProductsTest`).
+- Получение коллекции названий товаров и проверка наличия ожидаемого товара (`ProductsTest`).
+- Переход в карточку товара по частичному названию (`ProductsTest`).
+- Получение названия товара по индексу и проверка, что корзина изначально пуста (`ProductsTest`).
 - Отображение товаров в корзине, удаление товара, сверка цены с каталогом, возврат в каталог (`CartTest`).
 - Добавление товара в корзину из списка карточек по индексу и сверка имени и цены товара в корзине (`CartTest`).
 - Оформление заказа: открытие формы покупателя, отображение полей, ошибка обязательного поля, успешный переход к
@@ -138,6 +151,7 @@
 **Осталось автоматизировать:**
 
 - Расширенная проверка итогов заказа: корректность `Tax` и `Total` (`CheckoutOverviewTest`).
+- Тест для метода `ProductsPage.addProductToCartByName()` (добавление в корзину по частичному названию).
 
 ---
 
@@ -148,60 +162,66 @@ src/test/java/
 │
 ├── homework11/                                 # ДЗ 11
 ├── homework12/                                 # ДЗ 12
+├── homework13/                                 # ДЗ 13 — предыдущая версия проекта SauceDemo (POM)
 │
-├── homework13/                                 # ДЗ 13 — Page Object Model (описан в этом README)
-│   │
-│   ├── pages/                                  # Page Object Model слой
-│   │   │
-│   │   ├── BasePage.java
-│   │   │   └── принцип: Инкапсуляция WebDriver — единая точка доступа для всех страниц,
-│   │   │                обеспечение наследования общих методов и базового URL.
-│   │   │
-│   │   ├── LoginPage.java
-│   │   ├── ProductsPage.java
-│   │   ├── CartPage.java
-│   │   ├── CheckoutInfoPage.java
-│   │   ├── CheckoutOverviewPage.java
-│   │   └── CheckoutCompletePage.java
-│   │       └── принцип: Абстракция элементов страницы — сокрытие локаторов и
-│   │                    реализация методов взаимодействия с UI, предоставление
-│   │                    высокоуровневого API для тестов.
-│   │
-│   └── tests/                                  # Тестовый слой
+├── homework14/                                 # ДЗ 14
+│   ├── hw14_1/                                 # задания a–d на the-internet (Context Menu, Dynamic Controls,
+│   │                                           # File Upload, Frames)
+│   └── hw14_2/                                 # ДЗ 14 — расширенная версия SauceDemo (описана в этом README)
 │       │
-│       ├── BaseTest.java
-│       │   └── принцип: Централизованная конфигурация тестового окружения —
-│       │                инициализация WebDriver, управление жизненным циклом
-│       │                браузера (@BeforeMethod, @AfterMethod), создание
-│       │                экземпляров Page Object'ов.
+│       ├── pages/                              # Page Object Model слой
+│       │   │
+│       │   ├── BasePage.java
+│       │   │   └── принцип: Инкапсуляция WebDriver — единая точка доступа для всех страниц,
+│       │   │                обеспечение наследования общих методов и базового URL.
+│       │   │
+│       │   ├── LoginPage.java
+│       │   ├── ProductsPage.java
+│       │   ├── CartPage.java
+│       │   ├── CheckoutInfoPage.java
+│       │   ├── CheckoutOverviewPage.java
+│       │   └── CheckoutCompletePage.java
+│       │       └── принцип: Абстракция элементов страницы — сокрытие локаторов и
+│       │                    реализация методов взаимодействия с UI, предоставление
+│       │                    высокоуровневого API для тестов.
 │       │
-│       ├── LoginTest.java
-│       ├── ProductsTest.java
-│       ├── CartTest.java
-│       ├── CheckoutInfoTest.java
-│       ├── CheckoutOverviewTest.java
-│       └── CheckoutCompleteTest.java
-│           └── принцип: Разделение ответственности — тесты содержат только
-│                        бизнес-логику проверок, вызовы методов Page Object'ов
-│                        и assertions. Детали реализации UI скрыты.
+│       └── tests/                              # Тестовый слой
+│           │
+│           ├── BaseTest.java
+│           │   └── принцип: Централизованная конфигурация тестового окружения —
+│           │                инициализация WebDriver, управление жизненным циклом
+│           │                браузера (@BeforeMethod, @AfterMethod), создание
+│           │                экземпляров Page Object'ов.
+│           │
+│           ├── LoginTest.java
+│           ├── ProductsTest.java
+│           ├── CartTest.java
+│           ├── CheckoutInfoTest.java
+│           ├── CheckoutOverviewTest.java
+│           └── CheckoutCompleteTest.java
+│               └── принцип: Разделение ответственности — тесты содержат только
+│                            бизнес-логику проверок, вызовы методов Page Object'ов
+│                            и assertions. Детали реализации UI скрыты.
 │
 ├── lesson11/                                   # материалы уроков
 ├── lesson12/
-└── lesson13/
+├── lesson13/
+└── lesson14/
 ```
 
-> Сейчас реализованы шесть Page Object'ов и шесть тестовых классов (`LoginTest`, `ProductsTest`,
-> `CartTest`, `CheckoutInfoTest`, `CheckoutOverviewTest`, `CheckoutCompleteTest`).
-> Каждое домашнее задание лежит в своём пакете: `homework11`, `homework12`, `homework13`.
+> Сейчас в `homework14.hw14_2` реализованы шесть Page Object'ов и шесть тестовых классов (`LoginTest`, `ProductsTest`,
+> `CartTest`, `CheckoutInfoTest`, `CheckoutOverviewTest`, `CheckoutCompleteTest`), всего 24 теста.
+> Пакет `homework14.hw14_1` содержит отдельные тесты на the-internet (`ContextMenuTest`, `DynamicControlsTest`,
+> `FileUploadTest`, `FramesTest`). Пакет `homework13` оставлен как предыдущая версия проекта.
 
 ## Основные классы
 
-- **BasePage** — общий родительский класс для всех страниц. Хранит `WebDriver` и `BASE_URL`, предоставляет общий
-  конструктор для страниц.
+- **BasePage** — общий родительский класс для всех страниц. Хранит `WebDriver`, `WebDriverWait` (явное ожидание 10 секунд) и
+  `BASE_URL`, предоставляет общий конструктор для страниц.
 
 - **BaseTest** — настраивает тестовое окружение: в `@BeforeMethod` создаёт `ChromeDriver` с опциями
-  (`--incognito`, отключение уведомлений/попапов, отключение менеджера паролей), задаёт неявное ожидание
-  `implicitlyWait(Duration.ofSeconds(5))` и инициализирует объекты всех страниц
+  (`--incognito`, отключение уведомлений/попапов, отключение менеджера паролей), создаёт `WebDriverWait` на 10 секунд и
+  инициализирует объекты всех страниц
   (`loginPage`, `productsPage`, `cartPage`, `checkoutInfoPage`, `checkoutOverviewPage`, `checkoutCompletePage`),
   в `@AfterMethod(alwaysRun = true)` закрывает браузер.
 
@@ -218,15 +238,22 @@ src/test/java/
 
 ## Ожидания
 
-В проекте используются только неявные ожидания: в `BaseTest.setup()` задаётся
-`driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5))`. Явные ожидания (`WebDriverWait`, `ExpectedConditions`)
-не применяются.
+В проекте используются только явные ожидания: в `BaseTest.setup()` создаётся `WebDriverWait` с таймаутом 10 секунд и
+передаётся во все Page Object'ы. Ожидания встроены непосредственно в существующие методы страниц через
+`wait.until(ExpectedConditions...)`: видимость элементов (`visibilityOfElementLocated`, `visibilityOf`,
+`visibilityOfAllElementsLocatedBy`), кликабельность (`elementToBeClickable`), нужное количество элементов
+(`numberOfElementsToBeMoreThan`), изменение URL (`urlContains`) и исчезновение товара после удаления.
+
+Общих методов-обёрток для ожиданий нет — каждая страница использует `wait.until(...)` в своих методах.
+
+Неявные ожидания (`implicitlyWait`) не используются, чтобы не смешивать их с явными. Ввод данных, клики, чтение текста
+и переходы между страницами выполняются после соответствующего ожидания.
 
 ## Разделение ответственности
 
 | Компонент                         | Что делает                                                                   | Что НЕ делает                                          |
 |-----------------------------------|------------------------------------------------------------------------------|--------------------------------------------------------|
-| **BasePage**                      | Хранит `WebDriver` и `BASE_URL` (чтобы все страницы имели доступ к браузеру) | ❌ Не содержит тестов                                   |
+| **BasePage**                      | Хранит `WebDriver`, `WebDriverWait` и `BASE_URL`, предоставляет общий конструктор для страниц | ❌ Не содержит тестов                                   |
 | **Page Object (LoginPage и др.)** | Содержит локаторы и методы работы с элементами                               | ❌ Не содержит тестовых проверок                        |
 | **BaseTest**                      | Создаёт driver, инициализирует объекты всех страниц (loginPage, productsPage, cartPage, checkout-страницы) | ❌ Не содержит логики страниц                           |
 | **Тесты (LoginTest и др.)**       | Вызывают методы страниц, выполняют проверки (assert)                         | ❌ Не содержат локаторов, не работают с driver напрямую |
